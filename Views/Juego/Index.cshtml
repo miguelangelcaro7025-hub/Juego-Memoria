@@ -1,0 +1,685 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Memoria</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+
+        .menu-inicio {
+            text-align: center;
+        }
+
+            .menu-inicio h2 {
+                color: #667eea;
+                margin-bottom: 30px;
+            }
+
+        .dificultad-opciones {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .opcion-dificultad {
+            flex: 1;
+            min-width: 200px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+            .opcion-dificultad:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            }
+
+            .opcion-dificultad.seleccionada {
+                border-color: #667eea;
+                background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            }
+
+            .opcion-dificultad h3 {
+                color: #333;
+                margin-bottom: 10px;
+            }
+
+            .opcion-dificultad p {
+                color: #666;
+                font-size: 14px;
+            }
+
+        .btn-iniciar {
+            padding: 15px 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+            .btn-iniciar:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            }
+
+        .juego-area {
+            display: none;
+        }
+
+            .juego-area.activo {
+                display: block;
+            }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-numero {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .tablero {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+            .tablero.facil {
+                grid-template-columns: repeat(4, 120px);
+            }
+
+            .tablero.medio {
+                grid-template-columns: repeat(6, 100px);
+            }
+
+            .tablero.dificil {
+                grid-template-columns: repeat(6, 100px);
+            }
+
+        .carta {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.6s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+            .carta:hover {
+                transform: scale(1.05);
+            }
+
+            .carta.volteada {
+                background: white;
+                border: 3px solid #667eea;
+            }
+
+            .carta.encontrada {
+                background: #28a745;
+                border: 3px solid #218838;
+                cursor: default;
+                opacity: 0.7;
+            }
+
+                .carta.encontrada:hover {
+                    transform: none;
+                }
+
+        .carta-icono {
+            font-size: 48px;
+            display: none;
+        }
+
+        .carta.volteada .carta-icono,
+        .carta.encontrada .carta-icono {
+            display: block;
+        }
+
+        .carta-reverso {
+            font-size: 48px;
+        }
+
+        .carta.volteada .carta-reverso,
+        .carta.encontrada .carta-reverso {
+            display: none;
+        }
+
+        .controles {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-reiniciar {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-nuevo {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-estadisticas {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+            .modal.activo {
+                display: flex;
+            }
+
+        .modal-contenido {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: aparecer 0.3s ease;
+        }
+
+        @@keyframes aparecer {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-icono {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .modal h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .resultado-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn-cerrar {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .estadisticas-globales {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        @@media (max-width: 768px) {
+            .tablero.facil
+
+        {
+            grid-template-columns: repeat(4, 80px);
+        }
+
+        .tablero.medio,
+        .tablero.dificil {
+            grid-template-columns: repeat(6, 60px);
+        }
+
+        .carta-icono {
+            font-size: 32px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Juego de Memoria</h1>
+
+        <!-- Menú de Inicio -->
+        <div class="menu-inicio" id="menuInicio">
+            <h2>Selecciona la Dificultad</h2>
+
+            <div class="dificultad-opciones">
+                <div class="opcion-dificultad seleccionada" data-nivel="facil" onclick="seleccionarDificultad('facil')">
+                    <h3>😊 Fácil</h3>
+                    <p>4x4 (8 pares)</p>
+                    <p>Perfecto para comenzar</p>
+                </div>
+
+                <div class="opcion-dificultad" data-nivel="medio" onclick="seleccionarDificultad('medio')">
+                    <h3>🤔 Medio</h3>
+                    <p>6x4 (12 pares)</p>
+                    <p>Un desafío moderado</p>
+                </div>
+
+                <div class="opcion-dificultad" data-nivel="dificil" onclick="seleccionarDificultad('dificil')">
+                    <h3>🔥 Difícil</h3>
+                    <p>6x6 (18 pares)</p>
+                    <p>Para expertos</p>
+                </div>
+            </div>
+
+            <button class="btn-iniciar" onclick="iniciarJuego()">🎮 Iniciar Juego</button>
+        </div>
+
+        <!-- Área de Juego -->
+        <div class="juego-area" id="juegoArea">
+            <div class="estadisticas">
+                <div class="stat-card">
+                    <div class="stat-numero" id="movimientos">0</div>
+                    <div class="stat-label">Movimientos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-numero" id="pares">0</div>
+                    <div class="stat-label">Pares Encontrados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-numero" id="tiempo">0:00</div>
+                    <div class="stat-label">Tiempo</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-numero" id="puntuacion">0</div>
+                    <div class="stat-label">Puntuación</div>
+                </div>
+            </div>
+
+            <div class="tablero" id="tablero"></div>
+
+            <div class="controles">
+                <button class="btn btn-reiniciar" onclick="reiniciarJuego()">🔄 Reiniciar</button>
+                <button class="btn btn-nuevo" onclick="nuevoJuego()">🎮 Nuevo Juego</button>
+                <button class="btn btn-estadisticas" onclick="mostrarEstadisticas()">📊 Estadísticas</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Victoria -->
+    <div class="modal" id="modalVictoria">
+        <div class="modal-contenido">
+            <div class="modal-icono">🎉</div>
+            <h2>¡Felicidades! ¡Has Ganado!</h2>
+
+            <div class="resultado-stat">
+                <span>Movimientos:</span>
+                <strong id="resultMovimientos">0</strong>
+            </div>
+            <div class="resultado-stat">
+                <span>Tiempo:</span>
+                <strong id="resultTiempo">0:00</strong>
+            </div>
+            <div class="resultado-stat">
+                <span>Puntuación:</span>
+                <strong id="resultPuntuacion">0</strong>
+            </div>
+
+            <button class="btn-cerrar" onclick="cerrarModalVictoria()">🎮 Jugar de Nuevo</button>
+        </div>
+    </div>
+
+    <!-- Modal Estadísticas -->
+    <div class="modal" id="modalEstadisticas">
+        <div class="modal-contenido">
+            <div class="modal-icono">📊</div>
+            <h2>Estadísticas Globales</h2>
+
+            <div class="estadisticas-globales">
+                <div class="resultado-stat">
+                    <span>Partidas Jugadas:</span>
+                    <strong id="statPartidas">0</strong>
+                </div>
+                <div class="resultado-stat">
+                    <span>Mejor Puntuación:</span>
+                    <strong id="statMejorPunt">0</strong>
+                </div>
+                <div class="resultado-stat">
+                    <span>Total Movimientos:</span>
+                    <strong id="statTotalMov">0</strong>
+                </div>
+                <div class="resultado-stat">
+                    <span>Tiempo Promedio:</span>
+                    <strong id="statTiempoPromedio">0:00</strong>
+                </div>
+            </div>
+
+            <button class="btn-cerrar" onclick="cerrarModalEstadisticas()">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        const iconos = ['🎮', '🎯', '🎨', '🎭', '🎪', '🎸', '🎹', '🎺', '🎻', '🎬', '🎤', '🎧', '🎲', '🎰', '🎳', '⚽', '🏀', '🏈'];
+
+        let dificultadSeleccionada = 'facil';
+        let cartas = [];
+        let cartasVolteadas = [];
+        let movimientos = 0;
+        let paresEncontrados = 0;
+        let tiempoInicio = null;
+        let intervaloTiempo = null;
+        let juegoTerminado = false;
+
+        function seleccionarDificultad(nivel) {
+            dificultadSeleccionada = nivel;
+            document.querySelectorAll('.opcion-dificultad').forEach(op => {
+                op.classList.remove('seleccionada');
+            });
+            document.querySelector(`[data-nivel="${nivel}"]`).classList.add('seleccionada');
+        }
+
+        function iniciarJuego() {
+            document.getElementById('menuInicio').style.display = 'none';
+            document.getElementById('juegoArea').classList.add('activo');
+
+            const config = {
+                facil: 8,
+                medio: 12,
+                dificil: 18
+            };
+
+            const numPares = config[dificultadSeleccionada];
+            crearTablero(numPares);
+            iniciarTiempo();
+        }
+
+        function crearTablero(numPares) {
+            const tablero = document.getElementById('tablero');
+            tablero.className = `tablero ${dificultadSeleccionada}`;
+            tablero.innerHTML = '';
+
+            const iconosSeleccionados = iconos.slice(0, numPares);
+            cartas = [...iconosSeleccionados, ...iconosSeleccionados]
+                .sort(() => Math.random() - 0.5)
+                .map((icono, index) => ({
+                    id: index,
+                    icono: icono,
+                    volteada: false,
+                    encontrada: false
+                }));
+
+            cartas.forEach((carta, index) => {
+                const elemento = document.createElement('div');
+                elemento.className = 'carta';
+                elemento.dataset.id = index;
+                elemento.innerHTML = `
+                    <div class="carta-reverso">❓</div>
+                    <div class="carta-icono">${carta.icono}</div>
+                `;
+                elemento.onclick = () => voltearCarta(index);
+                tablero.appendChild(elemento);
+            });
+        }
+
+        function voltearCarta(index) {
+            if (juegoTerminado) return;
+            if (cartasVolteadas.length >= 2) return;
+            if (cartas[index].volteada || cartas[index].encontrada) return;
+
+            cartas[index].volteada = true;
+            cartasVolteadas.push(index);
+            actualizarUI();
+
+            if (cartasVolteadas.length === 2) {
+                movimientos++;
+                document.getElementById('movimientos').textContent = movimientos;
+                verificarPareja();
+            }
+        }
+
+        function verificarPareja() {
+            const [index1, index2] = cartasVolteadas;
+            const carta1 = cartas[index1];
+            const carta2 = cartas[index2];
+
+            if (carta1.icono === carta2.icono) {
+                setTimeout(() => {
+                    carta1.encontrada = true;
+                    carta2.encontrada = true;
+                    paresEncontrados++;
+                    document.getElementById('pares').textContent = paresEncontrados;
+                    cartasVolteadas = [];
+                    actualizarUI();
+                    calcularPuntuacion();
+                    verificarVictoria();
+                }, 500);
+            } else {
+                setTimeout(() => {
+                    carta1.volteada = false;
+                    carta2.volteada = false;
+                    cartasVolteadas = [];
+                    actualizarUI();
+                }, 1000);
+            }
+        }
+
+        function actualizarUI() {
+            cartas.forEach((carta, index) => {
+                const elemento = document.querySelector(`[data-id="${index}"]`);
+                elemento.className = 'carta';
+                if (carta.volteada) elemento.classList.add('volteada');
+                if (carta.encontrada) elemento.classList.add('encontrada');
+            });
+        }
+
+        function iniciarTiempo() {
+            tiempoInicio = Date.now();
+            intervaloTiempo = setInterval(() => {
+                const segundos = Math.floor((Date.now() - tiempoInicio) / 1000);
+                const minutos = Math.floor(segundos / 60);
+                const segs = segundos % 60;
+                document.getElementById('tiempo').textContent =
+                    `${minutos}:${segs.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function calcularPuntuacion() {
+            const tiempoTranscurrido = Math.floor((Date.now() - tiempoInicio) / 1000);
+            const bonusVelocidad = Math.max(0, 1000 - tiempoTranscurrido * 2);
+            const bonusMovimientos = Math.max(0, 500 - movimientos * 10);
+            const multiplicador = { facil: 1, medio: 1.5, dificil: 2 }[dificultadSeleccionada];
+
+            const puntuacion = Math.floor((bonusVelocidad + bonusMovimientos + paresEncontrados * 100) * multiplicador);
+            document.getElementById('puntuacion').textContent = puntuacion;
+        }
+
+        function verificarVictoria() {
+            const totalPares = { facil: 8, medio: 12, dificil: 18 }[dificultadSeleccionada];
+
+            if (paresEncontrados === totalPares) {
+                juegoTerminado = true;
+                clearInterval(intervaloTiempo);
+
+                setTimeout(async () => {
+                    const tiempoSegundos = Math.floor((Date.now() - tiempoInicio) / 1000);
+                    const puntuacion = parseInt(document.getElementById('puntuacion').textContent);
+
+                    await guardarPartida(movimientos, paresEncontrados, tiempoSegundos, puntuacion);
+                    mostrarModalVictoria();
+                }, 500);
+            }
+        }
+
+        async function guardarPartida(movs, pares, tiempo, puntos) {
+            await fetch('/Juego/GuardarPartida', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    movimientos: movs,
+                    paresEncontrados: pares,
+                    tiempoSegundos: tiempo,
+                    puntuacion: puntos,
+                    dificultad: dificultadSeleccionada
+                })
+            });
+        }
+
+        function mostrarModalVictoria() {
+            document.getElementById('resultMovimientos').textContent = movimientos;
+            document.getElementById('resultTiempo').textContent = document.getElementById('tiempo').textContent;
+            document.getElementById('resultPuntuacion').textContent = document.getElementById('puntuacion').textContent;
+            document.getElementById('modalVictoria').classList.add('activo');
+        }
+
+        function cerrarModalVictoria() {
+            document.getElementById('modalVictoria').classList.remove('activo');
+            nuevoJuego();
+        }
+
+        async function mostrarEstadisticas() {
+            const response = await fetch('/Juego/ObtenerEstadisticas');
+            const stats = await response.json();
+
+            document.getElementById('statPartidas').textContent = stats.partidasJugadas;
+            document.getElementById('statMejorPunt').textContent = stats.mejorPuntuacion;
+            document.getElementById('statTotalMov').textContent = stats.totalMovimientos;
+            document.getElementById('statTiempoPromedio').textContent = stats.tiempoPromedio;
+
+            document.getElementById('modalEstadisticas').classList.add('activo');
+        }
+
+        function cerrarModalEstadisticas() {
+            document.getElementById('modalEstadisticas').classList.remove('activo');
+        }
+
+        function reiniciarJuego() {
+            if (!confirm('¿Reiniciar el juego actual?')) return;
+
+            clearInterval(intervaloTiempo);
+            movimientos = 0;
+            paresEncontrados = 0;
+            juegoTerminado = false;
+            cartasVolteadas = [];
+
+            document.getElementById('movimientos').textContent = '0';
+            document.getElementById('pares').textContent = '0';
+            document.getElementById('tiempo').textContent = '0:00';
+            document.getElementById('puntuacion').textContent = '0';
+
+            const config = { facil: 8, medio: 12, dificil: 18 };
+            crearTablero(config[dificultadSeleccionada]);
+            iniciarTiempo();
+        }
+
+        function nuevoJuego() {
+            clearInterval(intervaloTiempo);
+            document.getElementById('juegoArea').classList.remove('activo');
+            document.getElementById('menuInicio').style.display = 'block';
+
+            movimientos = 0;
+            paresEncontrados = 0;
+            juegoTerminado = false;
+            cartasVolteadas = [];
+        }
+    </script>
+</body>
+</html>
